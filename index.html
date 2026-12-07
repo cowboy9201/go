@@ -81,7 +81,7 @@ canvas{touch-action:none;border-radius:6px;box-shadow:0 10px 30px #000b}
   <div class="field"><label>AI 棋力</label><div class="seg" id="segLv"><button data-v="1">快速</button><button data-v="2">標準</button><button data-v="3">強力</button></div></div>
   <div class="row2"><button class="big b-net" id="btnNet">連線對戰</button><button class="big b-ai" id="btnAi">單機對 AI</button></div>
   <div id="lobbyStatus"></div>
-  <div class="ver" id="ver">民國115年12月7日16:40改版</div>
+  <div class="ver" id="ver">民國115年12月7日23:21改版</div>
  </div>
 </div>
 
@@ -176,7 +176,7 @@ const cv=$("cv"),ctx=cv.getContext("2d");let ghost=-1,cell=20,pad=20,px=1;
 let ZM={z:1,x:0,y:0},cssS=200;
 function layout(){const w=$("boardWrap").clientWidth-8,h=$("boardWrap").clientHeight-8,s=Math.max(120,Math.floor(Math.min(w,h)));cssS=s;cv.style.width=cv.style.height=s+"px";cell=s/(G.size+1);pad=cell;zoomSet(1,0,0);rez()}
 function rez(){const d=window.devicePixelRatio||1;px=Math.min(d*ZM.z,4096/cssS);const W=Math.round(cssS*px);if(cv.width!==W){cv.width=cv.height=W}draw()}
-function zoomSet(z,x,y){z=Math.max(1,Math.min(5,z));const m=cssS-z*cssS;x=Math.min(0,Math.max(m,x));y=Math.min(0,Math.max(m,y));if(z===1){x=y=0}ZM={z,x,y};cv.style.transform=z===1?"":"translate("+x+"px,"+y+"px) scale("+z+")";$("bZoom").classList.toggle("hidden",z<=1.01)}
+function zoomSet(z,x,y){z=Math.max(.5,Math.min(5,z));if(Math.abs(z-1)<.03)z=1;const m=cssS-z*cssS;if(z<1){x=y=m/2}else{x=Math.min(0,Math.max(m,x));y=Math.min(0,Math.max(m,y))}if(z===1){x=y=0}ZM={z,x,y};cv.style.transform=z===1?"":"translate("+x+"px,"+y+"px) scale("+z+")";$("bZoom").classList.toggle("hidden",z===1)}
 function stars(n){return n===19?[3,9,15]:n===13?[3,6,9]:n===9?[2,4,6]:[]}
 function draw(){const n=G.size,s=cv.width/px;ctx.setTransform(px,0,0,px,0,0);const gr=ctx.createLinearGradient(0,0,s,s);gr.addColorStop(0,"#e9c784");gr.addColorStop(1,"#cf9f52");ctx.fillStyle=gr;ctx.fillRect(0,0,s,s);
  ctx.strokeStyle="#3a2a1a";ctx.lineWidth=1;for(let i=0;i<n;i++){ctx.beginPath();ctx.moveTo(pad,pad+i*cell);ctx.lineTo(pad+(n-1)*cell,pad+i*cell);ctx.stroke();ctx.beginPath();ctx.moveTo(pad+i*cell,pad);ctx.lineTo(pad+i*cell,pad+(n-1)*cell);ctx.stroke()}
@@ -257,11 +257,11 @@ function cvBase(){const r=$("boardWrap").getBoundingClientRect();return{x:r.left
 function pinchInfo(){const a=[...PT.values()],m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;return{m,d}}
 const wrapEl=$("boardWrap");
 wrapEl.addEventListener("pointerdown",e=>{try{wrapEl.setPointerCapture(e.pointerId)}catch{}PT.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});const b=cvBase();if(PT.size>=3){multi=true;GS=null;return}if(PT.size>=2){multi=true;const p=pinchInfo();GS={pinch:1,z0:ZM.z,d0:p.d,ux:(p.m.x-b.x-ZM.x)/ZM.z,uy:(p.m.y-b.y-ZM.y)/ZM.z}}else{multi=false;GS={pinch:0,moved:false,x0:ZM.x,y0:ZM.y}}});
-wrapEl.addEventListener("pointermove",e=>{const q=PT.get(e.pointerId);if(!q){if(e.pointerType==="mouse"&&e.target===cv){const p=ptFromEvent(e);if(p!==ghost){ghost=p;draw()}}return}q.x=e.clientX;q.y=e.clientY;if(!GS)return;if(GS.pinch&&PT.size>=2){const p=pinchInfo(),b=cvBase(),z=Math.max(1,Math.min(5,GS.z0*p.d/GS.d0));zoomSet(z,p.m.x-b.x-z*GS.ux,p.m.y-b.y-z*GS.uy)}else if(!GS.pinch&&PT.size===1){const dx=q.x-q.sx,dy=q.y-q.sy;if(!GS.moved&&Math.hypot(dx,dy)>10&&ZM.z>1)GS.moved=true;if(GS.moved)zoomSet(ZM.z,GS.x0+dx,GS.y0+dy)}});
+wrapEl.addEventListener("pointermove",e=>{const q=PT.get(e.pointerId);if(!q){if(e.pointerType==="mouse"&&e.target===cv){const p=ptFromEvent(e);if(p!==ghost){ghost=p;draw()}}return}q.x=e.clientX;q.y=e.clientY;if(!GS)return;if(GS.pinch&&PT.size>=2){const p=pinchInfo(),b=cvBase(),z=Math.max(.5,Math.min(5,GS.z0*p.d/GS.d0));zoomSet(z,p.m.x-b.x-z*GS.ux,p.m.y-b.y-z*GS.uy)}else if(!GS.pinch&&PT.size===1){const dx=q.x-q.sx,dy=q.y-q.sy;if(!GS.moved&&Math.hypot(dx,dy)>10&&ZM.z>1)GS.moved=true;if(GS.moved)zoomSet(ZM.z,GS.x0+dx,GS.y0+dy)}});
 function ptEnd(e,cancel){const q=PT.get(e.pointerId);if(!q)return;PT.delete(e.pointerId);if(!cancel&&!multi&&GS&&!GS.pinch&&!GS.moved&&PT.size===0&&Math.hypot(q.x-q.sx,q.y-q.sy)<=14){const p=ptFromEvent(e);if(p>=0&&G.over){toast("棋局已結束",900)}else if(p>=0&&canPlayNow()){ghost=-1;userMove(p)}}if(PT.size===0){multi=false;GS=null;clearTimeout(rezT);rezT=setTimeout(rez,120)}else if(PT.size===1){const r=[...PT.values()][0];r.sx=r.x;r.sy=r.y;GS={pinch:0,moved:true,x0:ZM.x,y0:ZM.y}}}
 wrapEl.addEventListener("pointerup",e=>ptEnd(e,false));wrapEl.addEventListener("pointercancel",e=>ptEnd(e,true));
 cv.addEventListener("pointerleave",()=>{if(ghost>=0){ghost=-1;draw()}});
-wrapEl.addEventListener("wheel",e=>{e.preventDefault();const b=cvBase(),z0=ZM.z,z=Math.max(1,Math.min(5,z0*(e.deltaY<0?1.15:1/1.15))),ux=(e.clientX-b.x-ZM.x)/z0,uy=(e.clientY-b.y-ZM.y)/z0;zoomSet(z,e.clientX-b.x-z*ux,e.clientY-b.y-z*uy);clearTimeout(rezT);rezT=setTimeout(rez,150)},{passive:false});
+wrapEl.addEventListener("wheel",e=>{e.preventDefault();const b=cvBase(),z0=ZM.z,z=Math.max(.5,Math.min(5,z0*(e.deltaY<0?1.15:1/1.15))),ux=(e.clientX-b.x-ZM.x)/z0,uy=(e.clientY-b.y-ZM.y)/z0;zoomSet(z,e.clientX-b.x-z*ux,e.clientY-b.y-z*uy);clearTimeout(rezT);rezT=setTimeout(rez,150)},{passive:false});
 $("bZoom").onclick=()=>{zoomSet(1,0,0);rez()};
 /* 結算框縮放：雙指縮放、單指拖曳移動、滾輪縮放 */
 const MZ={s:+(sessionStorage.getItem("go_msg_scale")||1)||1,x:0,y:0};const MP=new Map();let MG=null;
